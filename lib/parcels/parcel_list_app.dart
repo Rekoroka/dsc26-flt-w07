@@ -1,9 +1,6 @@
-/// The parcel list screen. Works, but is far too slow on an old phone:
-/// every row is built eagerly, sorting happens inside `build`, and the
-/// shift clock lives high enough in the tree that every tick rebuilds the
-/// whole list. Fix it without changing what it shows.
-///
-/// TODO(intern): see the README, Part B.
+/// The parcel list screen. The list is sorted once per new list, rows are
+/// built lazily with ListView.builder, and the shift clock lives in its own
+/// small widget so its ticks never rebuild the list.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -22,6 +19,52 @@ class ParcelListApp extends StatefulWidget {
 }
 
 class _ParcelListAppState extends State<ParcelListApp> {
+  late List<Parcel> _sorted;
+
+  @override
+  void initState() {
+    super.initState();
+    _sorted = ParcelSorter.sort(widget.parcels);
+  }
+
+  @override
+  void didUpdateWidget(covariant ParcelListApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Sort again only when a different list is passed in.
+    if (!identical(oldWidget.parcels, widget.parcels)) {
+      _sorted = ParcelSorter.sort(widget.parcels);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(title: const ShiftClock()),
+        body: ListView.builder(
+          itemCount: _sorted.length,
+          itemBuilder: (context, index) {
+            final parcel = _sorted[index];
+            return ParcelTile(
+              key: ValueKey('parcel-${parcel.parcelId}'),
+              parcel: parcel,
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Owns the one-second timer. Its setState rebuilds only this Text.
+class ShiftClock extends StatefulWidget {
+  const ShiftClock({super.key});
+
+  @override
+  State<ShiftClock> createState() => _ShiftClockState();
+}
+
+class _ShiftClockState extends State<ShiftClock> {
   late Timer _timer;
   DateTime _now = DateTime.now();
 
@@ -41,28 +84,9 @@ class _ParcelListAppState extends State<ParcelListApp> {
 
   @override
   Widget build(BuildContext context) {
-    // Sorts again every time build() runs - including on every clock tick.
-    final sorted = ParcelSorter.sort(widget.parcels);
     final hh = _now.hour.toString().padLeft(2, '0');
     final mm = _now.minute.toString().padLeft(2, '0');
     final ss = _now.second.toString().padLeft(2, '0');
-    return MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(title: Text('Shift $hh:$mm:$ss')),
-        // A Column inside a SingleChildScrollView builds every row
-        // eagerly, however many thousand parcels there are.
-        body: SingleChildScrollView(
-          child: Column(
-            children: [
-              for (final parcel in sorted)
-                ParcelTile(
-                  key: ValueKey('parcel-${parcel.parcelId}'),
-                  parcel: parcel,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
+    return Text('Shift $hh:$mm:$ss');
   }
 }
