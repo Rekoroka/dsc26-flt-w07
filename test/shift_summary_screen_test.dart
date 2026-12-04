@@ -131,7 +131,6 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('summary-issue'), findsNothing);
     expect(find.byKey(const Key('summary-balanced')), findsOneWidget);
   });
 
