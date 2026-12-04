@@ -1,6 +1,8 @@
 /// Demo app. Not graded: the grader never runs this file. Shows the parcel
 /// list (Part B) and, behind a button, the shift summary screen (Part A)
 /// built from a couple of made-up cash lines.
+library;
+
 import 'package:flutter/material.dart';
 
 import 'cod/cod_reconciler.dart';

@@ -1,6 +1,8 @@
 /// One row in the parcel list. Given: do not change. `buildCount` is a test
 /// counter: the hidden tests (and the public test) use it to check how many
 /// rows actually got built, so leave it exactly where it is.
+library;
+
 import 'package:flutter/material.dart';
 
 import 'parcel.dart';

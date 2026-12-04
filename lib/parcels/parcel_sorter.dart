@@ -1,6 +1,8 @@
 /// Sorts parcels by stop order. Given: do not change. `calls` is a test
 /// counter: the hidden tests use it to check how often sorting actually
 /// runs, so leave it exactly where it is.
+library;
+
 import 'parcel.dart';
 
 class ParcelSorter {

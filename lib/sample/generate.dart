@@ -1,4 +1,6 @@
 /// Deterministic sample data for the parcel list. Given: do not change.
+library;
+
 import 'dart:math';
 
 import '../parcels/parcel.dart';

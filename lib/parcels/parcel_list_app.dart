@@ -1,6 +1,8 @@
 /// The parcel list screen. The list is sorted once per new list, rows are
 /// built lazily with ListView.builder, and the shift clock lives in its own
 /// small widget so its ticks never rebuild the list.
+library;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
